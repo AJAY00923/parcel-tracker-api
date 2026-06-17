@@ -1,0 +1,19 @@
+# Environment variables — never commit secrets
+.env
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Virtual environment
+venv/
+env/
+
+# Mac system files
+.DS_Store
+
+# IDE files
+.vscode/
+.idea/

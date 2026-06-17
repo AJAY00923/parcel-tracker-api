@@ -1,0 +1,78 @@
+# ============================================================
+# docker-compose.yml — defines multi-container application
+# Runs two containers together:
+# 1. api — our FastAPI parcel tracker application
+# 2. mongo — MongoDB database
+# They communicate over a private Docker network automatically
+# One command starts everything: docker-compose up
+# ============================================================
+
+version: "3.9"
+
+services:
+
+  # --------------------------------------------------------
+  # api — our FastAPI application container
+  # --------------------------------------------------------
+  api:
+    # build from Dockerfile in current directory
+    build: .
+
+    # Map port 8000 on Mac to port 8000 in container
+    # Format: "host_port:container_port"
+    # Visit http://localhost:8000 on your Mac to reach the API
+    ports:
+      - "8000:8000"
+
+    # Environment variables passed into the container
+    # These override values in .env file
+    # mongo is the service name below — Docker resolves it
+    # automatically to the MongoDB container's IP address
+    environment:
+      - MONGO_URI=mongodb://mongo:27017
+      - DB_NAME=parcel_tracker
+
+    # depends_on — api container waits for mongo to start first
+    # Prevents api from crashing because MongoDB isn't ready
+    depends_on:
+      - mongo
+
+    # volumes — sync local code into container
+    # Left side: . means current directory on your Mac
+    # Right side: /app means /app inside container
+    # Any code change on Mac is instantly reflected in container
+    # No need to rebuild image for every code change
+    volumes:
+      - .:/app
+
+    # Restart policy — restart container if it crashes
+    restart: on-failure
+
+  # --------------------------------------------------------
+  # mongo — MongoDB database container
+  # --------------------------------------------------------
+  mongo:
+    # Official MongoDB image version 7.0
+    image: mongo:7.0
+
+    # Map port 27017 on Mac to port 27017 in container
+    # Lets you connect to MongoDB from Mac using MongoDB Compass
+    ports:
+      - "27017:27017"
+
+    # Named volume — persists MongoDB data between restarts
+    # Without this all data is lost when container stops
+    volumes:
+      - mongo_data:/data/db
+
+    # Restart policy
+    restart: on-failure
+
+# ============================================================
+# Named volumes — managed by Docker
+# mongo_data persists even when containers stop
+# docker volume ls — lists all volumes
+# docker volume rm parcel-tracker_mongo_data — deletes it
+# ============================================================
+volumes:
+  mongo_data:

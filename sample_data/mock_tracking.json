@@ -1,0 +1,13 @@
+{
+  "tracking_numbers": [
+    "TRK123456",
+    "TRK789012",
+    "TRK345678"
+  ],
+  "carriers": ["ups", "fedex", "usps"],
+  "sample_request": "GET /api/v1/track/TRK123456?carrier=ups",
+  "sample_refresh": "GET /api/v1/track/TRK123456?refresh=true",
+  "health_check": "GET /health",
+  "db_health": "GET /health/db",
+  "docs": "GET /docs"
+}
